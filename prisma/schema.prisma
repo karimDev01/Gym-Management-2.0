@@ -1,0 +1,71 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Member {
+  id             String          @id @default(cuid())
+  name           String
+  email          String          @unique
+  phone          String
+  address        String?
+  dateOfBirth    DateTime?
+  emergencyContact String?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  membershipBuys MembershipBuy[]
+}
+
+model Trainer {
+  id             String          @id @default(cuid())
+  name           String
+  email          String          @unique
+  phone          String
+  specialization String?
+  experience     Int?            // years of experience
+  certifications String?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  membershipBuys MembershipBuy[]
+}
+
+model Membership {
+  id             String          @id @default(cuid())
+  name           String
+  price          Float           // in INR
+  durationDays   Int             // duration in days
+  description    String?
+  features       String?         // JSON string of features
+  isActive       Boolean         @default(true)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  membershipBuys MembershipBuy[]
+}
+
+model MembershipBuy {
+  id           String     @id @default(cuid())
+  memberId     String
+  membershipId String
+  trainerId    String?
+  purchaseDate DateTime   @default(now())
+  startDate    DateTime   @default(now())
+  endDate      DateTime   // calculated based on membership duration
+  amountPaid   Float      // in INR
+  paymentMethod String?   @default("Cash")
+  status       String     @default("Active") // Active, Expired, Cancelled
+  invoiceNumber String    @unique
+  notes        String?
+  member       Member     @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  membership   Membership @relation(fields: [membershipId], references: [id], onDelete: Cascade)
+  trainer      Trainer?   @relation(fields: [trainerId], references: [id], onDelete: SetNull)
+
+  @@index([memberId])
+  @@index([membershipId])
+  @@index([trainerId])
+  @@index([status])
+  @@index([endDate])
+}

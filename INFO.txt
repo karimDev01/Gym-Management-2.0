@@ -1,0 +1,168 @@
+# GYM MANAGEMENT SYSTEM - DOCUMENTATION
+
+## PROJECT OVERVIEW
+A comprehensive gym management system built with Next.js 15, Prisma, and PostgreSQL.
+Features include member/trainer management, membership purchases, email functionality, 
+AI chatbot, and workout library.
+
+## TECHNOLOGY STACK
+- Framework: Next.js 15 (App Router)
+- Database: PostgreSQL with Prisma ORM
+- UI: shadcn/ui components with Tailwind CSS
+- Authentication: Cookie-based session management
+
+## DATABASE SCHEMA (Prisma)
+
+### Models:
+1. Member
+   - id: String (CUID)
+   - name: String
+   - email: String (unique)
+   - phone: String
+   - createdAt: DateTime
+   - updatedAt: DateTime
+
+2. Trainer
+   - id: String (CUID)
+   - name: String
+   - email: String (unique)
+   - phone: String
+   - createdAt: DateTime
+   - updatedAt: DateTime
+
+3. Membership
+   - id: String (CUID)
+   - name: String
+   - price: Float
+   - duration: String
+   - description: String (optional)
+   - createdAt: DateTime
+   - updatedAt: DateTime
+
+4. MembershipBuy
+   - id: String (CUID)
+   - memberId: String (FK to Member)
+   - membershipId: String (FK to Membership)
+   - trainerId: String (optional FK to Trainer)
+   - purchaseDate: DateTime
+
+## API ENDPOINTS
+
+### Authentication
+- POST /api/auth/login
+  Body: { password: string }
+  Response: { success: boolean }
+
+- POST /api/auth/logout
+  Response: { success: boolean }
+
+### Members
+- GET /api/members
+  Response: Member[]
+
+- POST /api/members
+  Body: { name: string, email: string, phone: string }
+  Response: Member
+
+- GET /api/members/[id]
+  Response: Member
+
+- PUT /api/members/[id]
+  Body: { name: string, email: string, phone: string }
+  Response: Member
+
+- DELETE /api/members/[id]
+  Response: { success: boolean }
+
+### Trainers
+- GET /api/trainers
+  Response: Trainer[]
+
+- POST /api/trainers
+  Body: { name: string, email: string, phone: string }
+  Response: Trainer
+
+- GET /api/trainers/[id]
+  Response: Trainer
+
+- PUT /api/trainers/[id]
+  Body: { name: string, email: string, phone: string }
+  Response: Trainer
+
+- DELETE /api/trainers/[id]
+  Response: { success: boolean }
+
+### Memberships
+- GET /api/memberships
+  Response: Membership[]
+
+- POST /api/memberships
+  Body: { name: string, price: number, duration: string, description?: string }
+  Response: Membership
+
+- GET /api/memberships/[id]
+  Response: Membership
+
+- PUT /api/memberships/[id]
+  Body: { name: string, price: number, duration: string, description?: string }
+  Response: Membership
+
+- DELETE /api/memberships/[id]
+  Response: { success: boolean }
+
+### Membership Purchases
+- GET /api/membership-buy
+  Response: MembershipBuy[] (with member, membership, trainer relations)
+
+- POST /api/membership-buy
+  Body: { memberId: string, membershipId: string, trainerId?: string }
+  Response: MembershipBuy
+
+### Email
+- POST /api/email/[memberId]
+  Body: { message: string }
+  Response: { success: boolean, message: string, recipient: { name, email } }
+  Note: Currently logs to console. Integrate with email service (SendGrid, Resend, etc.)
+
+### Chatbot
+- POST /api/bot
+  Body: { message: string }
+  Response: { response: string }
+  
+  Supported queries:
+  - "How many members/trainers?"
+  - "List members/trainers"
+  - "Show membership plans"
+  - "Recent purchases"
+
+## PAGES & ROUTES
+
+### Public Routes
+- /login - Authentication page
+
+### Protected Routes (requires authentication)
+- /dashboard/members - Member CRUD with search
+- /dashboard/trainers - Trainer CRUD with search
+- /dashboard/memberships - Membership plan management
+- /dashboard/buy - Purchase memberships with optional trainer
+- /dashboard/email - Send emails to members
+- /dashboard/chatbot - AI assistant for database queries
+- /dashboard/workouts - Workout library by muscle group
+
+## COMPONENTS
+
+### Layout Components
+- components/sidebar.tsx - Navigation sidebar with logout
+
+### UI Components (shadcn/ui)
+- button, card, dialog, input, label, select, textarea, checkbox, badge, table
+- All located in components/ui/
+
+## AUTHENTICATION
+- Password stored in environment variable: ADMIN_PASSWORD
+- Cookie-based session (gym-auth)
+- Middleware protects all routes except /login and /api/auth/*
+- Session expires after 7 days
+
+## ENVIRONMENT VARIABLES
+Required in .env file:
