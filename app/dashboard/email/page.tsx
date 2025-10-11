@@ -1,12 +1,12 @@
 "use client"
 
 import type React from "react"
-
 import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
+import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Mail } from "lucide-react"
 
@@ -21,6 +21,7 @@ export default function EmailPage() {
   const [loading, setLoading] = useState(true)
   const [sending, setSending] = useState(false)
   const [selectedMember, setSelectedMember] = useState("")
+  const [subject, setSubject] = useState("")
   const [message, setMessage] = useState("")
   const [success, setSuccess] = useState(false)
   const [error, setError] = useState("")
@@ -51,7 +52,7 @@ export default function EmailPage() {
       const res = await fetch(`/api/email/${selectedMember}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message }),
+        body: JSON.stringify({ subject, message }),
       })
 
       const data = await res.json()
@@ -59,6 +60,7 @@ export default function EmailPage() {
       if (res.ok) {
         setSuccess(true)
         setMessage("")
+        setSubject("")
         setTimeout(() => setSuccess(false), 3000)
       } else {
         setError(data.error || "Failed to send email")
@@ -84,11 +86,13 @@ export default function EmailPage() {
             </div>
           </div>
         </CardHeader>
+
         <CardContent>
           {loading ? (
             <div className="text-center py-8 text-muted-foreground">Loading...</div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-6">
+              {/* Select Member */}
               <div className="space-y-2">
                 <Label htmlFor="member">Select Member</Label>
                 <Select value={selectedMember} onValueChange={setSelectedMember} required>
@@ -105,6 +109,7 @@ export default function EmailPage() {
                 </Select>
               </div>
 
+              {/* Show selected member details */}
               {selectedMemberData && (
                 <Card className="bg-muted">
                   <CardContent className="pt-6">
@@ -117,6 +122,19 @@ export default function EmailPage() {
                 </Card>
               )}
 
+              {/* Subject */}
+              <div className="space-y-2">
+                <Label htmlFor="subject">Subject</Label>
+                <Input
+                  id="subject"
+                  value={subject}
+                  onChange={(e) => setSubject(e.target.value)}
+                  placeholder="Enter email subject"
+                  required
+                />
+              </div>
+
+              {/* Message */}
               <div className="space-y-2">
                 <Label htmlFor="message">Message</Label>
                 <Textarea
@@ -129,18 +147,19 @@ export default function EmailPage() {
                 />
               </div>
 
+              {/* Feedback messages */}
               {success && (
                 <div className="p-4 bg-green-500/10 border border-green-500/20 rounded-lg text-green-600 text-center">
                   Email sent successfully!
                 </div>
               )}
-
               {error && (
                 <div className="p-4 bg-red-500/10 border border-red-500/20 rounded-lg text-red-600 text-center">
                   {error}
                 </div>
               )}
 
+              {/* Submit Button */}
               <Button type="submit" className="w-full" disabled={sending}>
                 {sending ? "Sending..." : "Send Email"}
               </Button>
